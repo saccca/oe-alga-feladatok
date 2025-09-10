@@ -7,7 +7,7 @@ namespace OE.ALGA.Paradigmak
     // 1. heti labor feladat - Tesztek: 01_ImperativParadigmaTesztek.cs
     interface IVegrehajto
     {
-        
+        void Vegrehajtas();
     }
 
 }
