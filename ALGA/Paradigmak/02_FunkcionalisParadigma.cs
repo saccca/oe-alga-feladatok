@@ -49,16 +49,13 @@ namespace OE.ALGA.Paradigmak
 
             object IEnumerator.Current => throw new NotImplementedException();
 
-            public void Dispose()
-            {
-                throw new NotImplementedException();
-            }
+            public void Dispose() { }
 
             public bool MoveNext()
             {
+                aktualisIndex++;
                 if (bejaroFeltetel(tarolo[aktualisIndex]))
-                {
-                    aktualisIndex++;
+                {                   
                     return true;
                 }
                 else
