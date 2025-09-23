@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
+using System.Runtime.Serialization;
 using System.Security;
 
 namespace OE.ALGA.Paradigmak
@@ -25,7 +27,14 @@ namespace OE.ALGA.Paradigmak
         }
         public IEnumerator<T> GetEnumerator()
         {
-            return new FeltetelesFeladatTaroloBejaro<T>(tarolo, n, BejaroFeltetel);
+            if (BejaroFeltetel == null)
+            {
+                return new FeltetelesFeladatTaroloBejaro<T>(tarolo, n, x => true);
+            }
+            else
+            {
+                return new FeltetelesFeladatTaroloBejaro<T>(tarolo, n, BejaroFeltetel);
+            }
         }
 
         public class FeltetelesFeladatTaroloBejaro<T> : IEnumerator<T>
@@ -42,9 +51,7 @@ namespace OE.ALGA.Paradigmak
                 bejaroFeltetel = feltetel;
             }
 
-            public T Current
-            {
-                get { return tarolo[aktualisIndex]; }
+            public T Current { get { return tarolo[aktualisIndex]; }
             }
 
             object IEnumerator.Current => throw new NotImplementedException();
@@ -52,17 +59,16 @@ namespace OE.ALGA.Paradigmak
             public void Dispose() { }
 
             public bool MoveNext()
-            {
-                aktualisIndex++;
-                if (bejaroFeltetel(tarolo[aktualisIndex]))
-                {                   
-                    return true;
-                }
-                else
-                {
+            {                
+                while (aktualisIndex != n-1 )
+                {           
                     aktualisIndex++;
-                    return false;
+                    if (bejaroFeltetel(tarolo[aktualisIndex]))
+                    {
+                        return true;
+                    }                
                 }
+                return false ;
             }
 
             public void Reset()
