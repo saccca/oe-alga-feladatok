@@ -54,8 +54,42 @@ namespace OE.ALGA.Adatszerkezetek
                 throw new NincsElemKivetel();
             }
         }
+    }
+    public class TombSor<T> : Sor<T>
+    {
+        T[] E;
+        int e = 0;
+        int u = 0;
+        int n = 0;
 
+        public TombSor(int meret)
+        {
+            E = new T[meret];
+        }
+        public bool Ures { get { return n == 0; } }
 
+        public T Elso()
+        {
+            throw new NotImplementedException();
+        }
 
+        public void Sorba(T ertek)
+        {
+            if (n<E.Length)
+            {
+                n++;
+                u = E.Length;
+                E[u] = ertek;
+            }
+            else
+            {
+                throw new NincsHelyKivetel();
+            }
+        }
+
+        public T Sorbol()
+        {
+            throw new NotImplementedException();
+        }
     }
 }
