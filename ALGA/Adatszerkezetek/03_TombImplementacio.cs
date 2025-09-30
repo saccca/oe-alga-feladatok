@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace OE.ALGA.Adatszerkezetek
 {
@@ -58,27 +59,39 @@ namespace OE.ALGA.Adatszerkezetek
     public class TombSor<T> : Sor<T>
     {
         T[] E;
-        int e = 0;
-        int u = 0;
+        int e;
+        int u;
         int n = 0;
 
         public TombSor(int meret)
         {
             E = new T[meret];
+            e = 0;
+            u = 0;
+            n = 0;
+            
         }
+
         public bool Ures { get { return n == 0; } }
 
         public T Elso()
         {
-            throw new NotImplementedException();
+            if (n > 0)
+            {
+                return E[((e+1) % E.Length)];
+            }
+            else
+            {
+                throw new NincsElemKivetel();
+            }
         }
 
         public void Sorba(T ertek)
         {
-            if (n<E.Length)
+            if (n < E.Length)
             {
                 n++;
-                u = E.Length;
+                u = ((u+1) % E.Length);
                 E[u] = ertek;
             }
             else
@@ -89,7 +102,124 @@ namespace OE.ALGA.Adatszerkezetek
 
         public T Sorbol()
         {
-            throw new NotImplementedException();
+            if (n>0)
+            {
+                n--;
+                e = ((e+1) % E.Length);
+                T ertek = E[e];
+                return ertek;
+            }
+            else
+            {
+                throw new NincsElemKivetel();
+            }
+        }
+    }
+
+    public class TombLista<T> : Lista<T>
+    {
+        T[] E;
+        int n=0;
+        
+        public TombLista()
+        {
+            E = new T[n+1];
+        }
+
+        /*public TombLista(int meret)
+        {
+            E = new T[meret];           
+        }
+
+        public TombLista() ez itt volt
+        {
+        }*/
+
+        public void MeretNovel()
+        {
+            T[] E2 = E;
+            E = new T[E2.Length * 2];
+            for (int i = 0; i < E2.Length; i++)
+            {
+                E[i] = E2[i];
+            }
+        }
+
+        public int Elemszam { get {  return n; } } 
+
+        public void Bejar(Action<T> muvelet)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                muvelet(E[i]);
+            }
+        }
+
+        public void Beszur(int index, T ertek)
+        {
+            if (index <= n+1)
+            {
+                if (n == E.Length)
+                {
+                    MeretNovel();
+                }
+                n++;
+                for (int i = n; i < i+1; i--)
+                {
+                    E[i] = E[i-1];
+                }
+                E[index] = ertek;
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+            }
+        }
+
+        public void Hozzafuz(T ertek)
+        {
+            Beszur(n+1,ertek);
+        }
+
+        public T Kiolvas(int index)
+        {
+            if (index<=n)
+            {
+                return E[index];
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+            }
+        }
+
+        public void Modosit(int index, T ertek)
+        {
+            if (index<=n)
+            {
+                E[index] = ertek;
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+            }
+        }
+
+        public void Torol(T ertek)
+        {
+            int db = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (E[i].Equals(ertek))
+                {
+                    db++;
+                }
+                else
+                {
+                    E[i-db] = E[i];
+                }
+            }
+            n = n - db;
         }
     }
 }
