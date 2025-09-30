@@ -1,4 +1,5 @@
-﻿using System;
+﻿using OE.ALGA.Paradigmak;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -116,29 +117,21 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    public class TombLista<T> : Lista<T>
+    public class TombLista<T> : IEnumerable<T>, Lista<T>
     {
         T[] E;
-        int n=0;
+        int n;
         
-        public TombLista()
+        public TombLista(int meret = 1)
         {
-            E = new T[n+1];
-        }
-
-        /*public TombLista(int meret)
-        {
-            E = new T[meret];           
-        }
-
-        public TombLista() ez itt volt
-        {
-        }*/
+            E = new T[meret];
+            n = 0;
+        }   
 
         public void MeretNovel()
         {
             T[] E2 = E;
-            E = new T[E2.Length * 2];
+            E = new T[E.Length*2];
             for (int i = 0; i < E2.Length; i++)
             {
                 E[i] = E2[i];
@@ -157,18 +150,18 @@ namespace OE.ALGA.Adatszerkezetek
 
         public void Beszur(int index, T ertek)
         {
-            if (index <= n+1)
+            if (index <= n)
             {
-                if (n == E.Length)
+                if (n >= E.Length)
                 {
                     MeretNovel();
                 }
-                n++;
-                for (int i = n; i < i+1; i--)
+                for (int i = n; i > index; i--)
                 {
                     E[i] = E[i-1];
                 }
                 E[index] = ertek;
+                n++;
             }
             else
             {
@@ -178,7 +171,7 @@ namespace OE.ALGA.Adatszerkezetek
 
         public void Hozzafuz(T ertek)
         {
-            Beszur(n+1,ertek);
+            Beszur(n,ertek);
         }
 
         public T Kiolvas(int index)
@@ -220,6 +213,53 @@ namespace OE.ALGA.Adatszerkezetek
                 }
             }
             n = n - db;
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            TombListaBejaro<T> bejaro = new TombListaBejaro<T>(E, n);
+            return bejaro;
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public class TombListaBejaro<T> : IEnumerator<T>
+    {
+        T[] E;
+        int n;
+        int aktualisIndex = -1;
+
+        public TombListaBejaro(T[] e, int n)
+        {
+            E = e;
+            this.n = n;
+        }
+
+        public T Current { get { return E[aktualisIndex]; } }
+
+        object IEnumerator.Current => Current;
+
+        public void Dispose()
+        {
+        }
+
+        public bool MoveNext()
+        {
+            if (aktualisIndex < n-1)
+            {
+                aktualisIndex++;
+                return true;
+            }
+            else { return false; }
+        }
+
+        public void Reset()
+        {
+            aktualisIndex = -1;
         }
     }
 }
