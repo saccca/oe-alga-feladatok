@@ -21,9 +21,9 @@ namespace OE.ALGA.Adatszerkezetek
     {
         public LancElem<T>? fej;
 
-        public LancoltVerem(LancElem<T>? fej = null)
+        public LancoltVerem()
         {
-            this.fej = fej;
+            fej = null;
         }
 
         public bool Ures 
@@ -60,8 +60,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                T ertek = fej.tart;
-                var q = fej;
+                T ertek = fej.tart;             
                 fej = fej.kov;
                 return ertek;
             }
@@ -72,10 +71,10 @@ namespace OE.ALGA.Adatszerkezetek
         public LancElem<T>? fej;
         public LancElem<T>? vege;
 
-        public LancoltSor(LancElem<T>? fej = null, LancElem<T>? vege = null)
+        public LancoltSor()
         {
-            this.fej = fej;
-            this.vege = vege;
+            fej = null;
+            vege = null;
         }
 
         public bool Ures
@@ -113,8 +112,7 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (fej != null)
             {
-                T ertek = fej.tart;
-                var q = fej;
+                T ertek = fej.tart;              
                 fej = fej.kov;
                 if (fej == null)
                 {
@@ -128,13 +126,13 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
     }
-    public class LancoltLista<T> : Lista<T>
+    public class LancoltLista<T> : IEnumerable<T>, Lista<T>
     {
         LancElem<T>? fej;
 
-        public LancoltLista(LancElem<T>? fej = null)
+        public LancoltLista()
         {
-            this.fej = fej;
+            fej = null;
         }
 
         public int Elemszam 
@@ -142,28 +140,24 @@ namespace OE.ALGA.Adatszerkezetek
             get
             {
                 int n = 0;
-                LancElem<T> p;
-                p = fej;
-                if (fej==null)
+                LancElem<T> p = fej ;
+                while (p != null)
                 {
-                    return 0;
+                    p = p.kov;
+                    n++;
                 }
-                else
-                {
-                    while (p != null)
-                    {
-                        p = p.kov;
-                        n++;
-                    }
-                    return n;
-                }
-                
+                return n;
             }
         }
 
         public void Bejar(Action<T> muvelet)
         {
-            throw new NotImplementedException();
+            LancElem<T> p = fej;
+            while (p != null)
+            {
+                muvelet(p.tart);
+                p = p.kov;
+            }
         }
 
         public void Beszur(int index, T ertek)
@@ -175,8 +169,8 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                var p = fej;
-                var i = 2;
+                LancElem<T> p = fej;
+                int i = 1;
                 while ((p.kov != null) && (i<index))
                 {
                     p = p.kov;
@@ -203,7 +197,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                var p = fej;
+                LancElem<T> p = fej;
                 while (p.kov != null) 
                 {
                     p = p.kov;
@@ -214,17 +208,112 @@ namespace OE.ALGA.Adatszerkezetek
 
         public T Kiolvas(int index)
         {
-            throw new NotImplementedException();
+            LancElem<T> p = fej;
+            int i = 0;
+            while ((p!=null)&&(i<index))
+            {
+                p = p.kov;
+                i++;
+            }
+            if (p != null)
+            {
+                return p.tart;
+            }
+            else { throw new HibasIndexKivetel(); }
         }
 
         public void Modosit(int index, T ertek)
         {
-            throw new NotImplementedException();
+            LancElem<T> p = fej;
+            int i = 0;
+            while ((p!=null)&&(i<index))
+            {
+                p = p.kov;
+                i++;
+            }
+            if (p!=null)
+            {
+                p.tart = ertek;
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+            }
         }
 
         public void Torol(T ertek)
         {
-            throw new NotImplementedException();
+            LancElem<T> p = fej;
+            LancElem<T> e = null;
+            do
+            {
+                while ((p != null) && (!p.tart.Equals(ertek)))
+                {
+                    e = p;
+                    p = p.kov;
+                }
+                if (p!=null)
+                {
+                    LancElem<T> q = p.kov;
+                    if (e == null)
+                    {
+                        fej = q;
+                    }
+                    else
+                    {
+                        e.kov = q;
+                    }
+                    p = q;
+                }
+            } while (p!=null);
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            return new LancoltListaBejaro<T>(fej);
+        }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+    }
+
+    public class LancoltListaBejaro<T> : IEnumerator<T>
+    {
+        public LancElem<T>? fej;
+        public LancElem<T> aktualisElem;
+
+        public LancoltListaBejaro(LancElem<T>? fej)
+        {
+            this.fej = fej;
+            aktualisElem = null;
+        }
+
+        public T Current { get { return aktualisElem.tart; } }
+
+        object IEnumerator.Current => Current;
+
+        public void Dispose()
+        {            
+        }
+
+        public bool MoveNext()
+        {
+            if (aktualisElem == null)
+            {
+                aktualisElem = fej;
+            }
+            else
+            {
+                aktualisElem = aktualisElem.kov;
+            }
+            return aktualisElem != null;
+        }
+
+        public void Reset()
+        {
+            aktualisElem = null;
         }
     }
 }
