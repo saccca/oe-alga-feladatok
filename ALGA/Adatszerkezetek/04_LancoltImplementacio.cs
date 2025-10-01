@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 
 namespace OE.ALGA.Adatszerkezetek
 {
@@ -129,8 +130,36 @@ namespace OE.ALGA.Adatszerkezetek
     }
     public class LancoltLista<T> : Lista<T>
     {
+        LancElem<T>? fej;
 
-        public int Elemszam => throw new NotImplementedException();
+        public LancoltLista(LancElem<T>? fej = null)
+        {
+            this.fej = fej;
+        }
+
+        public int Elemszam 
+        {
+            get
+            {
+                int n = 0;
+                LancElem<T> p;
+                p = fej;
+                if (fej==null)
+                {
+                    return 0;
+                }
+                else
+                {
+                    while (p != null)
+                    {
+                        p = p.kov;
+                        n++;
+                    }
+                    return n;
+                }
+                
+            }
+        }
 
         public void Bejar(Action<T> muvelet)
         {
@@ -139,12 +168,48 @@ namespace OE.ALGA.Adatszerkezetek
 
         public void Beszur(int index, T ertek)
         {
-            throw new NotImplementedException();
+            if ((fej == null) || (index == 0))
+            {
+                LancElem<T> uj = new LancElem<T>(ertek, fej);
+                fej = uj;
+            }
+            else
+            {
+                var p = fej;
+                var i = 2;
+                while ((p.kov != null) && (i<index))
+                {
+                    p = p.kov;
+                    i++;
+                }
+                if (i<=index)
+                {
+                    LancElem<T> uj = new LancElem<T>(ertek, p.kov);
+                    p.kov = uj;
+                }
+                else
+                {
+                    throw new HibasIndexKivetel();
+                }
+            }
         }
 
         public void Hozzafuz(T ertek)
         {
-            throw new NotImplementedException();
+            LancElem<T> uj = new LancElem<T>(ertek, null);
+            if (fej == null)
+            {
+                fej = uj;
+            }
+            else
+            {
+                var p = fej;
+                while (p.kov != null) 
+                {
+                    p = p.kov;
+                }
+                p.kov = uj;
+            }
         }
 
         public T Kiolvas(int index)
